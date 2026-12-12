@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinCalc Pro – Free Online Financial Calculators</title>
+  <meta name="description" content="Free online financial calculators for Loan EMI, Compound Interest, Profit Margin, Freelance Hourly Rate, and Zakat. Fast, accurate, and mobile-friendly." />
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #f0fdfa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 1.25rem 1rem;
+      text-align: center;
+    }
+    header h1 { font-size: 1.6rem; margin-bottom: 0.25rem; }
+    header p { font-size: 0.95rem; opacity: 0.9; }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+      background: #fff;
+      padding: 0.75rem;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    nav button {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.9rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+    nav button.active, nav button:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .container {
+      max-width: 900px;
+      margin: 1.25rem auto;
+      padding: 0 1rem;
+    }
+    .ad-slot {
+      background: #e2e8f0;
+      border: 1px dashed #94a3b8;
+      color: #475569;
+      text-align: center;
+      padding: 1rem;
+      margin: 1rem 0;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .calc-section { display: none; }
+    .calc-section.active { display: block; }
+    h2 { font-size: 1.35rem; margin-bottom: 1rem; color: var(--primary-dark); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      color: var(--muted);
+    }
+    input, select {
+      width: 100%;
+      padding: 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 1rem;
+    }
+    .btn {
+      margin-top: 1rem;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .result-box {
+      margin-top: 1.25rem;
+      background: var(--accent);
+      border: 1px solid #99f6e4;
+      border-radius: 8px;
+      padding: 1rem;
+      display: none;
+    }
+    .result-box h3 { font-size: 1.1rem; color: var(--primary-dark); margin-bottom: 0.5rem; }
+    .result-box p { font-size: 0.98rem; margin: 0.25rem 0; }
+    .guide h3 { margin: 1rem 0 0.4rem; font-size: 1.1rem; color: var(--text); }
+    .guide p { color: var(--muted); font-size: 0.95rem; margin-bottom: 0.75rem; }
+    footer {
+      background: #0f172a;
+      color: #cbd5e1;
+      text-align: center;
+      padding: 1.5rem 1rem;
+      margin-top: 2rem;
+      font-size: 0.88rem;
+    }
+    footer a {
+      color: #5eead4;
+      text-decoration: none;
+      margin: 0 0.6rem;
+      cursor: pointer;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 50;
+      padding: 1rem;
+      overflow-y: auto;
+    }
+    .modal-content {
+      background: #fff;
+      max-width: 650px;
+      margin: 3rem auto;
+      padding: 1.5rem;
+      border-radius: 10px;
+      position: relative;
+    }
+    .close-btn {
+      position: absolute;
+      top: 0.75rem;
+      right: 1rem;
+      font-size: 1.5rem;
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>FinCalc Pro</h1>
+  <p>Fast, Free & Accurate Financial Calculators</p>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab('loan', this)">Loan / EMI</button>
+  <button onclick="showTab('compound', this)">Compound Interest</button>
+  <button onclick="showTab('margin', this)">Profit Margin</button>
+  <button onclick="showTab('freelance', this)">Freelance Rate</button>
+  <button onclick="showTab('zakat', this)">Zakat Calculator</button>
+</nav>
+
+<div class="container">
+
+  <!-- ADSENSE SLOT 1: TOP LEADERBOARD (Replace this div with your AdSense script) -->
+  <div class="ad-slot">Google AdSense – Top Banner Ad Slot</div>
+
+  <!-- 1. LOAN / EMI CALCULATOR -->
+  <section id="loan" class="card calc-section active">
+    <h2>Loan & Monthly EMI Calculator</h2>
+    <div class="grid">
+      <div>
+        <label>Currency</label>
+        <select id="loanCurr">
+          <option value="PKR ">PKR (Rs)</option>
+          <option value="$">USD ($)</option>
+          <option value="£">GBP (£)</option>
+          <option value="€">EUR (€)</option>
+          <option value="₹">INR (₹)</option>
+          <option value="AED ">AED</option>
+        </select>
+      </div>
+      <div>
+        <label>Loan Amount</label>
+        <input type="number" id="loanAmt" placeholder="e.g. 500000" />
+      </div>
+      <div>
+        <label>Annual Interest Rate (%)</label>
+        <input type="number" step="0.1" id="loanRate" placeholder="e.g. 12" />
+      </div>
+      <div>
+        <label>Loan Term (Years)</label>
+        <input type="number" id="loanYears" placeholder="e.g. 5" />
+      </div>
+    </div>
+    <button class="btn" onclick="calcLoan()">Calculate EMI</button>
+    <div id="loanResult" class="result-box"></div>
+  </section>
+
+  <!-- 2. COMPOUND INTEREST CALCULATOR -->
+  <section id="compound" class="card calc-section">
+    <h2>Compound Interest Calculator</h2>
+    <div class="grid">
+      <div>
+        <label>Initial Investment</label>
+        <input type="number" id="ciPrincipal" placeholder="e.g. 10000" />
+      </div>
+      <div>
+        <label>Monthly Contribution</label>
+        <input type="number" id="ciMonthly" value="0" />
+      </div>
+      <div>
+        <label>Annual Interest Rate (%)</label>
+        <input type="number" step="0.1" id="ciRate" placeholder="e.g. 8" />
+      </div>
+      <div>
+        <label>Time Period (Years)</label>
+        <input type="number" id="ciYears" placeholder="e.g. 10" />
+      </div>
+    </div>
+    <button class="btn" onclick="calcCompound()">Calculate Growth</button>
+    <div id="ciResult" class="result-box"></div>
+  </section>
+
+  <!-- 3. PROFIT MARGIN CALCULATOR -->
+  <section id="margin" class="card calc-section">
+    <h2>Profit Margin & Markup Calculator</h2>
+    <div class="grid">
+      <div>
+        <label>Cost Price</label>
+        <input type="number" id="pmCost" placeholder="e.g. 1500" />
+      </div>
+      <div>
+        <label>Selling Price</label>
+        <input type="number" id="pmSell" placeholder="e.g. 2200" />
+      </div>
+    </div>
+    <button class="btn" onclick="calcMargin()">Calculate Margin</button>
+    <div id="pmResult" class="result-box"></div>
+  </section>
+
+  <!-- 4. FREELANCE HOURLY RATE CALCULATOR -->
+  <section id="freelance" class="card calc-section">
+    <h2>Freelance Hourly Rate Calculator</h2>
+    <div class="grid">
+      <div>
+        <label>Target Annual Take-Home Income</label>
+        <input type="number" id="flIncome" placeholder="e.g. 40000" />
+      </div>
+      <div>
+        <label>Annual Business Expenses</label>
+        <input type="number" id="flExpenses" value="2000" />
+      </div>
+      <div>
+        <label>Estimated Tax Rate (%)</label>
+        <input type="number" id="flTax" value="15" />
+      </div>
+      <div>
+        <label>Billable Hours per Week</label>
+        <input type="number" id="flHours" value="30" />
+      </div>
+      <div>
+        <label>Working Weeks per Year</label>
+        <input type="number" id="flWeeks" value="48" />
+      </div>
+    </div>
+    <button class="btn" onclick="calcFreelance()">Calculate Hourly Rate</button>
+    <div id="flResult" class="result-box"></div>
+  </section>
+
+  <!-- 5. ZAKAT CALCULATOR -->
+  <section id="zakat" class="card calc-section">
+    <h2>Zakat Calculator (2.5%)</h2>
+    <div class="grid">
+      <div>
+        <label>Currency</label>
+        <select id="zkCurr">
+          <option value="PKR ">PKR (Rs)</option>
+          <option value="$">USD ($)</option>
+          <option value="£">GBP (£)</option>
+          <option value="€">EUR (€)</option>
+          <option value="AED ">AED</option>
+        </select>
+      </div>
+      <div>
+        <label>Cash & Bank Savings</label>
+        <input type="number" id="zkCash" value="0" />
+      </div>
+      <div>
+        <label>Gold & Silver Value</label>
+        <input type="number" id="zkGold" value="0" />
+      </div>
+      <div>
+        <label>Investments & Business Stock</label>
+        <input type="number" id="zkInvest" value="0" />
+      </div>
+      <div>
+        <label>Short-Term Debts / Liabilities</label>
+        <input type="number" id="zkDebt" value="0" />
+      </div>
+      <div>
+        <label>Current Nisab Threshold (Optional)</label>
+        <input type="number" id="zkNisab" placeholder="e.g. 150000" />
+      </div>
+    </div>
+    <button class="btn" onclick="calcZakat()">Calculate Zakat</button>
+    <div id="zkResult" class="result-box"></div>
+  </section>
+
+  <!-- ADSENSE SLOT 2: IN-CONTENT RESPONSIVE AD -->
+  <div class="ad-slot">Google AdSense – In-Content Responsive Ad Slot</div>
+
+  <!-- SEO EDUCATIONAL GUIDES -->
+  <section class="card guide">
+    <h2>Financial Planning Guides & FAQs</h2>
+    <h3>How does Loan EMI work?</h3>
+    <p>An Equated Monthly Installment (EMI) combines both principal repayment and interest into a fixed monthly payment. Shorter loan terms reduce total interest paid, while longer terms lower your monthly burden.</p>
+
+    <h3>Why is Compound Interest powerful?</h3>
+    <p>Compound interest earns returns on both your original deposit and the interest accumulated over previous periods. Consistent monthly contributions dramatically accelerate long-term wealth growth.</p>
+
+    <h3>Profit Margin vs. Markup</h3>
+    <p>Profit margin measures profit as a percentage of the selling price, while markup measures profit as a percentage of the cost price. Knowing both helps you price products accurately without losing money.</p>
+
+    <h3>How to set your Freelance Hourly Rate</h3>
+    <p>Never divide your target salary by 2,080 hours. Account for non-billable admin time, software expenses, taxes, and unpaid vacation weeks so your freelance business stays profitable.</p>
+
+    <h3>How is Zakat calculated?</h3>
+    <p>Zakat is 2.5% of your net zakatable wealth (cash, gold, silver, and trade assets minus immediate liabilities) held for one lunar year, provided the total meets or exceeds the Nisab threshold.</p>
+  </section>
+
+  <!-- ADSENSE SLOT 3: FOOTER AD -->
+  <div class="ad-slot">Google AdSense – Footer Ad Slot</div>
+
+</div>
+
+<footer>
+  <p>&copy; 2026 FinCalc Pro. All rights reserved.</p>
+  <p style="margin-top:0.5rem;">
+    <a onclick="openModal('about')">About Us</a> |
+    <a onclick="openModal('contact')">Contact</a> |
+    <a onclick="openModal('privacy')">Privacy Policy</a> |
+    <a onclick="openModal('terms')">Terms of Use</a>
+  </p>
+</footer>
+
+<!-- LEGAL / TRUST PAGES MODAL -->
+<div id="infoModal" class="modal" onclick="if(event.target===this) closeModal()">
+  <div class="modal-content">
+    <button class="close-btn" onclick="closeModal()">&times;</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+  function showTab(id, btn) {
+    document.querySelectorAll('.calc-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function fmt(num) {
+    return Number(num).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function calcLoan() {
+    const c = document.getElementById('loanCurr').value;
+    const P = parseFloat(document.getElementById('loanAmt').value);
+    const annualRate = parseFloat(document.getElementById('loanRate').value);
+    const years = parseFloat(document.getElementById('loanYears').value);
+    if (!P || !years || annualRate < 0) return alert('Please enter valid loan details.');
+    const r = (annualRate / 100) / 12;
+    const n = years * 12;
+    const emi = r === 0 ? P / n : (P * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+    const total = emi * n;
+    const interest = total - P;
+    const box = document.getElementById('loanResult');
+    box.style.display = 'block';
+    box.innerHTML = `<h3>Loan Summary</h3>
+      <p><strong>Monthly EMI:</strong> ${c}${fmt(emi)}</p>
+      <p><strong>Total Interest:</strong> ${c}${fmt(interest)}</p>
+      <p><strong>Total Repayment:</strong> ${c}${fmt(total)}</p>`;
+  }
+
+  function calcCompound() {
+    const P = parseFloat(document.getElementById('ciPrincipal').value) || 0;
+    const PMT = parseFloat(document.getElementById('ciMonthly').value) || 0;
+    const r = (parseFloat(document.getElementById('ciRate').value) || 0) / 100 / 12;
+    const years = parseFloat(document.getElementById('ciYears').value);
+    if (!years) return alert('Please enter the time period in years.');
+    const n = years * 12;
+    const futureVal = r === 0 ? P + PMT * n : P * Math.pow(1 + r, n) + PMT * ((Math.pow(1 + r, n) - 1) / r);
+    const invested = P + PMT * n;
+    const earned = futureVal - invested;
+    const box = document.getElementById('ciResult');
+    box.style.display = 'block';
+    box.innerHTML = `<h3>Investment Projection</h3>
+      <p><strong>Future Value:</strong> ${fmt(futureVal)}</p>
+      <p><strong>Total Contributed:</strong> ${fmt(invested)}</p>
+      <p><strong>Interest Earned:</strong> ${fmt(earned)}</p>`;
+  }
+
+  function calcMargin() {
+    const cost = parseFloat(document.getElementById('pmCost').value);
+    const sell = parseFloat(document.getElementById('pmSell').value);
+    if (!cost || !sell) return alert('Please enter both cost and selling price.');
+    const profit = sell - cost;
+    const margin = (profit / sell) * 100;
+    const markup = (profit / cost) * 100;
+    const box = document.getElementById('pmResult');
+    box.style.display = 'block';
+    box.innerHTML = `<h3>Profit Analysis</h3>
+      <p><strong>Net Profit:</strong> ${fmt(profit)}</p>
+      <p><strong>Profit Margin:</strong> ${fmt(margin)}%</p>
+      <p><strong>Markup:</strong> ${fmt(markup)}%</p>`;
+  }
+
+  function calcFreelance() {
+    const income = parseFloat(document.getElementById('flIncome').value);
+    const expenses = parseFloat(document.getElementById('flExpenses').value) || 0;
+    const tax = (parseFloat(document.getElementById('flTax').value) || 0) / 100;
+    const hours = parseFloat(document.getElementById('flHours').value);
+    const weeks = parseFloat(document.getElementById('flWeeks').value);
+    if (!income || !hours || !weeks) return alert('Please fill in income, hours, and weeks.');
+    const grossNeeded = (income + expenses) / (1 - tax);
+    const hourly = grossNeeded / (hours * weeks);
+    const box = document.getElementById('flResult');
+    box.style.display = 'block';
+    box.innerHTML = `<h3>Recommended Rate</h3>
+      <p><strong>Minimum Hourly Rate:</strong> ${fmt(hourly)} / hour</p>
+      <p><strong>Required Annual Revenue:</strong> ${fmt(grossNeeded)}</p>`;
+  }
+
+  function calcZakat() {
+    const c = document.getElementById('zkCurr').value;
+    const cash = parseFloat(document.getElementById('zkCash').value) || 0;
+    const gold = parseFloat(document.getElementById('zkGold').value) || 0;
+    const invest = parseFloat(document.getElementById('zkInvest').value) || 0;
+    const debt = parseFloat(document.getElementById('zkDebt').value) || 0;
+    const nisab = parseFloat(document.getElementById('zkNisab').value) || 0;
+    const net = Math.max(0, (cash + gold + invest) - debt);
+    const eligible = nisab > 0 ? net >= nisab : net > 0;
+    const zakat = eligible ? net * 0.025 : 0;
+    const box = document.getElementById('zkResult');
+    box.style.display = 'block';
+    box.innerHTML = `<h3>Zakat Summary</h3>
+      <p><strong>Net Zakatable Wealth:</strong> ${c}${fmt(net)}</p>
+      <p><strong>Zakat Payable (2.5%):</strong> ${c}${fmt(zakat)}</p>
+      <p>${nisab > 0 ? (eligible ? 'Status: Meets Nisab threshold.' : 'Status: Below Nisab threshold (No Zakat due).') : ''}</p>`;
+  }
+
+  const pages = {
+    about: '<h2>About FinCalc Pro</h2><p>FinCalc Pro provides free, easy-to-use financial calculators designed to help individuals, freelancers, and small business owners make smarter money decisions.</p>',
+    contact: '<h2>Contact Us</h2><p>Have a question, feedback, or tool suggestion? Reach out to us at <strong>contact@fincalcpro.com</strong>.</p>',
+    privacy: '<h2>Privacy Policy</h2><p>FinCalc Pro respects your privacy. All calculations run locally in your browser—we do not store your financial inputs. We may use third-party advertising partners such as Google AdSense, which use cookies to serve relevant ads. You can manage ad preferences via Google Ad Settings.</p>',
+    terms: '<h2>Terms of Use</h2><p>All calculators on FinCalc Pro are provided for informational and educational purposes only and do not constitute professional financial, tax, or legal advice.</p>'
+  };
+
+  function openModal(key) {
+    document.getElementById('modalBody').innerHTML = pages[key];
+    document.getElementById('infoModal').style.display = 'block';
+  }
+  function closeModal() {
+    document.getElementById('infoModal').style.display = 'none';
+  }
+</script>
+
+</body>
+</html>
